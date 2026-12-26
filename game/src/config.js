@@ -1,61 +1,319 @@
-// Every tuning number and colour in one place. The playfield is a fixed 1280x720 logical area;
-// the renderer scales it to the window, so no rule below depends on the screen size.
+// Sunward Reach: core world constants, biome palettes, landmark catalog, quests, and upgrades.
 
-export const FIELD = { width: 1280, height: 720, groundY: 664 };
+export const WORLD_SIZE = 4800;
+export const TERRAIN_GRID = 320; // 15 world units per terrain sample
+export const CELL_SIZE = WORLD_SIZE / TERRAIN_GRID;
+export const SEA_LEVEL = 0.34;
+export const SHALLOW_LEVEL = 0.405;
+export const BEACH_LEVEL = 0.445;
 
-/** The simulation's fixed step, in seconds: 60 updates a second whatever the display's rate. */
-export const STEP = 1 / 60;
+export const DAY_LENGTH_SECONDS = 300; // Full sunlit-to-starlight cycle in 5 minutes
 
-export const PLAYER = {
-  width: 72,
-  height: 24,
-  speed: 560,
-  invulnerable: 1.5,
+export const BIOMES = {
+  deep_water: { name: 'Azure Sound', color: '#1b5f7a', accent: '#247794', speed: 0 },
+  shallow_water: { name: 'Turquoise Shallows', color: '#3798ad', accent: '#58b8c9', speed: 0.55 },
+  beach: { name: 'Sunlit Shore', color: '#e6cf98', accent: '#d6ba7d', speed: 0.92 },
+  meadow: { name: 'Emerald Meadow', color: '#5c9c56', accent: '#6eae60', speed: 1.0 },
+  highland: { name: 'Amber Highlands', color: '#b4a553', accent: '#c9b75d', speed: 0.98 },
+  pine: { name: 'Misty Pinewoods', color: '#3e7459', accent: '#4c8667', speed: 0.94 },
+  canyon: { name: 'Redrock Mesa', color: '#b9694a', accent: '#ce7c58', speed: 0.96 },
+  alpine: { name: 'Starpeak Ridge', color: '#8f98a6', accent: '#bcc4cf', speed: 0.9 },
+  road: { name: 'Cobbled Highway', color: '#c4b18d', accent: '#d7c6a5', speed: 1.24 },
 };
 
-export const LIVES = 3;
+export const LANDMARK_CATALOG = [
+  {
+    id: 'sunhearth',
+    name: 'Sunhearth Outpost',
+    subtitle: 'Crossroads Village & Wayfarer Bazaar',
+    x: 1820,
+    y: 2500,
+    radius: 210,
+    rewardCoins: 25,
+    rewardShards: 0,
+    biome: 'meadow',
+    type: 'outpost',
+    icon: '⌂',
+    color: '#f2b857',
+    beaconText: 'Rest at the Crossroads Hearth',
+    lore: 'A warm hilltop settlement where wayfarers trade Sunshards for coastal sails and boots.',
+  },
+  {
+    id: 'solspire',
+    name: 'Solspire Lighthouse',
+    subtitle: 'Eastern Cliff Headland',
+    x: 3120,
+    y: 2940,
+    radius: 195,
+    rewardCoins: 40,
+    rewardShards: 1,
+    biome: 'meadow',
+    type: 'lighthouse',
+    icon: '☀',
+    color: '#ff6f52',
+    beaconText: 'Ignite the Solspire Sun-Beacon',
+    lore: 'Its crimson-and-ivory tower guides sailors through the reefs of Azure Sound.',
+  },
+  {
+    id: 'tidecrest',
+    name: 'Tidecrest Harbor',
+    subtitle: 'Sheltered Timber Docks',
+    x: 2440,
+    y: 3260,
+    radius: 190,
+    rewardCoins: 35,
+    rewardShards: 1,
+    biome: 'beach',
+    type: 'harbor',
+    icon: '⚓',
+    color: '#4cd3c2',
+    beaconText: 'Inspect Harbor Sea Charts',
+    lore: 'Calm turquoise waters where swift Timber Sailboats await bold island crossings.',
+  },
+  {
+    id: 'sunken_ruins',
+    name: 'Sunken Sun-Ruins',
+    subtitle: 'Eastern Sea Archipelago',
+    x: 3820,
+    y: 2320,
+    radius: 205,
+    rewardCoins: 65,
+    rewardShards: 2,
+    biome: 'highland',
+    type: 'ruins',
+    icon: '◈',
+    color: '#ffd45e',
+    beaconText: 'Awaken the Sunken Sundial',
+    lore: 'Golden sandstone arches rising from coral shallows, unreachable without a boat.',
+  },
+  {
+    id: 'ambermill',
+    name: 'Ambermill Ridge',
+    subtitle: 'Golden Windmill Highlands',
+    x: 1980,
+    y: 1720,
+    radius: 195,
+    rewardCoins: 45,
+    rewardShards: 1,
+    biome: 'highland',
+    type: 'windmill',
+    icon: '❖',
+    color: '#f2c14e',
+    beaconText: 'Tune the Ambermill Wind-Vane',
+    lore: 'Twin timber sails catch the upland breeze above waves of golden grain.',
+  },
+  {
+    id: 'redrock',
+    name: 'Redrock Viaduct',
+    subtitle: 'Western Canyon Crossing',
+    x: 1080,
+    y: 2120,
+    radius: 195,
+    rewardCoins: 50,
+    rewardShards: 1,
+    biome: 'canyon',
+    type: 'viaduct',
+    icon: '⛩',
+    color: '#e57b52',
+    beaconText: 'Inscribe the Canyon Waystone',
+    lore: 'A monumental crimson stone bridge spanning the foaming gorge below Starpeak.',
+  },
+  {
+    id: 'amethyst',
+    name: 'Amethyst Hollow',
+    subtitle: 'Crystalline Pine Cavern',
+    x: 3060,
+    y: 1480,
+    radius: 190,
+    rewardCoins: 60,
+    rewardShards: 2,
+    biome: 'pine',
+    type: 'cavern',
+    icon: '♦',
+    color: '#c27dff',
+    beaconText: 'Resonate the Crystal Heart',
+    lore: 'Luminescent violet spires hum softly beneath a canopy of ancient pines.',
+  },
+  {
+    id: 'starpeak',
+    name: 'Starpeak Observatory',
+    subtitle: 'Northern Alpine Summit',
+    x: 2280,
+    y: 920,
+    radius: 210,
+    rewardCoins: 80,
+    rewardShards: 2,
+    biome: 'alpine',
+    type: 'observatory',
+    icon: '★',
+    color: '#7cc6ff',
+    beaconText: 'Align the Great Astrolabe',
+    lore: 'A rotating brass dome crowning the highest peak, surveying every horizon of the Reach.',
+  },
+];
 
-export const BLOCK = {
-  minWidth: 40,
-  maxWidth: 110,
-  height: 36,
-  speed: 240,
-  speedPerLevel: 30,
-  speedJitter: 90,
-  interval: 0.55,
-  intervalScale: 0.88,
-  minInterval: 0.14,
-  dodgePoints: 1,
+// Road network edges between landmark IDs (with intermediate scenic control points)
+export const ROAD_NETWORK = [
+  { from: 'sunhearth', to: 'tidecrest', via: [[2040, 2900], [2260, 3140]] },
+  { from: 'tidecrest', to: 'solspire', via: [[2740, 3160], [2960, 3060]] },
+  { from: 'sunhearth', to: 'solspire', via: [[2340, 2630], [2760, 2790]] },
+  { from: 'sunhearth', to: 'ambermill', via: [[1870, 2120]] },
+  { from: 'sunhearth', to: 'redrock', via: [[1480, 2360], [1260, 2230]] },
+  { from: 'ambermill', to: 'amethyst', via: [[2480, 1590], [2780, 1520]] },
+  { from: 'ambermill', to: 'starpeak', via: [[2060, 1340], [2180, 1120]] },
+  { from: 'amethyst', to: 'starpeak', via: [[2720, 1180], [2500, 1020]] },
+];
+
+export const SEA_ROUTES = [
+  { from: 'tidecrest', to: 'sunken_ruins', via: [[2920, 3440], [3540, 3140], [3760, 2720]] },
+  { from: 'solspire', to: 'sunken_ruins', via: [[3460, 2860], [3680, 2600]] },
+];
+
+export const QUEST_CATALOG = [
+  {
+    id: 'q_solspire',
+    title: 'Light the Solspire Beacon',
+    objective: 'Follow the coastal highway east to Solspire Lighthouse and ignite its beacon [E].',
+    type: 'activate_landmark',
+    targetLandmark: 'solspire',
+    targetCount: 1,
+    rewardCoins: 60,
+    rewardShards: 2,
+    rewardRelics: 0,
+  },
+  {
+    id: 'q_sail_ruins',
+    title: 'Voyage to Sunken Sun-Ruins',
+    objective: 'Board a Timber Sailboat at Tidecrest Harbor [E] and sail east to awaken the Sunken Sundial.',
+    type: 'activate_landmark',
+    targetLandmark: 'sunken_ruins',
+    targetCount: 1,
+    rewardCoins: 90,
+    rewardShards: 2,
+    rewardRelics: 1,
+  },
+  {
+    id: 'q_ambermill',
+    title: 'Sunshards of Ambermill Ridge',
+    objective: 'Travel north to Ambermill Ridge, gather 4 Sunshards across the highlands, and tune the Wind-Vane.',
+    type: 'shards_and_landmark',
+    targetLandmark: 'ambermill',
+    targetCount: 4,
+    rewardCoins: 95,
+    rewardShards: 1,
+    rewardRelics: 1,
+  },
+  {
+    id: 'q_redrock',
+    title: 'Moonherbs of Redrock Viaduct',
+    objective: 'Cross the western Redrock Viaduct, gather 3 Moonherbs, and inscribe the Canyon Waystone.',
+    type: 'herbs_and_landmark',
+    targetLandmark: 'redrock',
+    targetCount: 3,
+    rewardCoins: 105,
+    rewardShards: 2,
+    rewardRelics: 0,
+  },
+  {
+    id: 'q_amethyst',
+    title: 'Resonance in Amethyst Hollow',
+    objective: 'Journey into the misty northeastern pinewoods to Amethyst Hollow and resonate the Crystal Heart.',
+    type: 'activate_landmark',
+    targetLandmark: 'amethyst',
+    targetCount: 1,
+    rewardCoins: 120,
+    rewardShards: 2,
+    rewardRelics: 1,
+  },
+  {
+    id: 'q_starpeak',
+    title: 'Crown of Starpeak Observatory',
+    objective: 'Ascend the northern alpine summit to Starpeak Observatory and align the Great Astrolabe [E].',
+    type: 'activate_landmark',
+    targetLandmark: 'starpeak',
+    targetCount: 1,
+    rewardCoins: 200,
+    rewardShards: 3,
+    rewardRelics: 2,
+  },
+];
+
+export const UPGRADE_CATALOG = [
+  {
+    id: 'strider_boots',
+    name: 'Strider Boots',
+    desc: '+28% walking & sprinting speed and +35% stamina reserve.',
+    cost: 50,
+  },
+  {
+    id: 'gale_sail',
+    name: 'Gale-Silk Sail',
+    desc: '+35% top speed and stronger wind-boost for Cart & Sailboat.',
+    cost: 75,
+  },
+  {
+    id: 'sun_lantern',
+    name: 'Sunfire Lantern',
+    desc: 'Broad golden twilight aura & reveals nearby Sunshards and Moonherbs.',
+    cost: 60,
+  },
+  {
+    id: 'spyglass',
+    name: "Cartographer's Spyglass",
+    desc: 'Wider scenic camera framing and marks undiscovered landmarks on the Atlas.',
+    cost: 90,
+  },
+  {
+    id: 'whistle',
+    name: "Wayfarer's Whistle",
+    desc: 'Press R on land to summon your Wind-Skiff Cart directly to your side.',
+    cost: 110,
+  },
+];
+
+export const VEHICLE_SPAWNS = [
+  {
+    id: 'skiff_outpost',
+    type: 'skiff',
+    name: 'Wind-Skiff Cart',
+    x: 1935,
+    y: 2560,
+    angle: 0.35,
+  },
+  {
+    id: 'skiff_mill',
+    type: 'skiff',
+    name: 'Highland Wind-Skiff',
+    x: 2075,
+    y: 1795,
+    angle: -0.6,
+  },
+  {
+    id: 'boat_harbor',
+    type: 'boat',
+    name: 'Timber Sailboat',
+    x: 2555,
+    y: 3410,
+    angle: -0.25,
+  },
+  {
+    id: 'boat_solspire',
+    type: 'boat',
+    name: 'Headland Cutter',
+    x: 3340,
+    y: 2905,
+    angle: -0.55,
+  },
+];
+
+export const PLAYER_CONFIG = {
+  baseSpeed: 192,
+  sprintMult: 1.56,
+  accel: 12.5,
+  friction: 10.5,
+  maxHp: 100,
+  maxStamina: 100,
+  staminaDrain: 24,
+  staminaRegen: 20,
+  interactRadius: 96,
 };
-
-export const COIN = {
-  size: 24,
-  speed: 190,
-  speedPerLevel: 14,
-  interval: 1.4,
-  intervalJitter: 0.8,
-  points: 10,
-};
-
-/** Seconds of play per level, and the last level: speeds and spawn rates stop growing there. */
-export const LEVEL = { seconds: 12, max: 12 };
-
-/** How many falling things can exist at once; the pool is allocated once, at boot. */
-export const POOL_SIZE = 64;
-
-export const PALETTE = {
-  backdrop: '#11141b',
-  sky: '#1b1f2a',
-  ground: '#2a3040',
-  player: '#4fc3f7',
-  block: '#e5534b',
-  coin: '#f2c94c',
-  panel: '#252b38',
-  text: '#eef1f5',
-  muted: '#8b93a3',
-};
-
-export const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
-
-/** Where the best score is kept between visits (this browser only). */
-export const BEST_KEY = 'block-dodger.best';
